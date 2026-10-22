@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import FlashSalePopup from "@/components/FlashSalePopup";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -83,6 +84,8 @@ export default function RootLayout({
         )}
 
         {children}
+
+        <FlashSalePopup />
 
         {/* Google Tag Manager */}
         {GTM_ID && (

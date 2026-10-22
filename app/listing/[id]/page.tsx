@@ -13,10 +13,10 @@ import { notFound } from "next/navigation";
 import { fetchHostawayListing } from "@/lib/hostaway-listing";
 import { getVillaCompliance } from "@/lib/villaCompliance";
 import { getDisplayName } from "@/lib/villa-display";
+import { getVillaContact, telHref } from "@/lib/villa-contact";
 import ListingClient from "./ListingClient";
 
 const SITE_URL = "https://oceanvillasturtlebay.com";
-const BRAND_PHONE = "(858) 727-2427";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -26,7 +26,8 @@ type PageProps = {
 // "no such listing" and must not render as a 404 — a 404 on a page that
 // really exists tells search engines to deindex it. This renders as a
 // normal 200 response with its own recovery UI instead.
-function ListingUnavailable() {
+function ListingUnavailable({ listingId }: { listingId: string }) {
+  const contact = getVillaContact(listingId);
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16">
@@ -38,10 +39,10 @@ function ListingUnavailable() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <a
-              href={`tel:+1${BRAND_PHONE.replace(/[^\d+]/g, "")}`}
+              href={telHref(contact)}
               className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
             >
-              Call Us · {BRAND_PHONE}
+              Call {contact.name} · {contact.phone}
             </a>
             <Link
               href="/rentals"
@@ -106,7 +107,7 @@ export default async function ListingDetailsPage({ params }: PageProps) {
   const result = await fetchHostawayListing(id);
 
   if (result.status === "not_found") notFound();
-  if (result.status === "error") return <ListingUnavailable />;
+  if (result.status === "error") return <ListingUnavailable listingId={id} />;
 
   const listing = result.listing;
   const title = getDisplayName(listing.id, listing.name || "");

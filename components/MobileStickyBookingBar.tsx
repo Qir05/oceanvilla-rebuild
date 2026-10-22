@@ -3,9 +3,7 @@
 
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
-
-const BRAND_PHONE = "(858) 727-2427";
-const TEL_HREF = "tel:+18587272427";
+import { GENERAL_CONTACT, telHref } from "@/lib/villa-contact";
 
 /**
  * Mobile-only sticky bottom booking bar. Not rendered on /contact (the whole
@@ -25,9 +23,9 @@ export default function MobileStickyBookingBar({
     >
       <div className="max-w-lg mx-auto flex gap-3">
         <a
-          href={TEL_HREF}
+          href={telHref(GENERAL_CONTACT)}
           onClick={() => trackEvent("phone_click", { source: "mobile_sticky_bar" })}
-          aria-label={`Call Us at ${BRAND_PHONE}`}
+          aria-label={`Call ${GENERAL_CONTACT.name} at ${GENERAL_CONTACT.phone}`}
           className="flex-1 inline-flex items-center justify-center min-h-[48px] rounded-xl px-3 py-3.5 bg-white border border-slate-200 text-slate-700 text-sm font-semibold shadow-[0_2px_8px_rgba(15,23,42,0.08)] hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
         >
           <svg className="mr-1.5 h-4 w-4 opacity-70 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>

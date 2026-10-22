@@ -8,12 +8,12 @@ import MobileStickyBookingBar from "@/components/MobileStickyBookingBar";
 import TrustSignals from "@/components/TrustSignals";
 import { trackEvent } from "@/lib/analytics";
 import { MAX_SITE_GUEST_CAPACITY } from "@/lib/ocean-villas";
+import { GENERAL_CONTACT, telHref } from "@/lib/villa-contact";
 import type { FeaturedVillaCardData } from "./page";
 
 const BRAND = {
   name: "Ocean Villas at Turtle Bay",
   sub: "Luxury Vacation Rentals on Oahu’s North Shore",
-  phone: "(858) 727-2427",
 };
 
 function cx(...classes: Array<string | false | undefined | null>) {
@@ -40,11 +40,6 @@ function isAfter(aISO: string, bISO: string) {
   return new Date(aISO).getTime() > new Date(bISO).getTime();
 }
 
-
-function sanitizeTel(phone: string) {
-  const cleaned = (phone || "").replace(/[^\d+]/g, "");
-  return cleaned || phone;
-}
 
 function GlassCard({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
@@ -421,10 +416,10 @@ export default function HomeClient({
           <div className="hidden lg:flex items-center gap-6 z-10">
             <a
               className="text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-              href={`tel:+1${sanitizeTel(BRAND.phone)}`}
+              href={telHref(GENERAL_CONTACT)}
               onClick={() => trackEvent("phone_click", { source: "home_header" })}
             >
-              Call Us · {BRAND.phone}
+              Call Us · {GENERAL_CONTACT.phone}
             </a>
             <PrimaryButton type="button" onClick={() => scrollToAvailability()}>
               Check Availability
@@ -459,11 +454,11 @@ export default function HomeClient({
                 Amenities
               </Link>
               <a
-                href={`tel:+1${sanitizeTel(BRAND.phone)}`}
+                href={telHref(GENERAL_CONTACT)}
                 className="py-2 hover:text-slate-900"
                 onClick={() => trackEvent("phone_click", { source: "home_mobile_menu" })}
               >
-                Call Us · {BRAND.phone}
+                Call Us · {GENERAL_CONTACT.phone}
               </a>
             </div>
           </div>
@@ -756,10 +751,10 @@ export default function HomeClient({
                   </p>
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
                     <a
-                      href={`tel:+1${sanitizeTel(BRAND.phone)}`}
+                      href={telHref(GENERAL_CONTACT)}
                       className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                     >
-                      Call Us · {BRAND.phone}
+                      Call Us · {GENERAL_CONTACT.phone}
                     </a>
                     <Link
                       href="/rentals"

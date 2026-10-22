@@ -12,6 +12,7 @@ import { fetchHostawayListings, type HostawayListingDetail } from "@/lib/hostawa
 import { OCEAN_VILLA_LISTING_IDS } from "@/lib/ocean-villas";
 import { VILLA_COMPLIANCE } from "@/lib/villaCompliance";
 import { getDisplayName, getPreferredHero } from "@/lib/villa-display";
+import { GENERAL_CONTACT } from "@/lib/villa-contact";
 import HomeClient from "./HomeClient";
 
 const SITE_URL = "https://oceanvillasturtlebay.com";
@@ -229,7 +230,7 @@ export default async function Home() {
     // brand, or operating division. Repeated verbatim in llms.txt.
     disambiguatingDescription:
       "Ocean Villas at Turtle Bay is an independently operated collection of private vacation rental villas located near Turtle Bay Resort on Oahu's North Shore. It is not owned or operated by Turtle Bay Resort, and resort amenities are not included with a villa stay unless explicitly confirmed.",
-    telephone: "+18587272427",
+    telephone: GENERAL_CONTACT.phoneE164,
     address: {
       "@type": "PostalAddress",
       streetAddress: "Turtle Bay",

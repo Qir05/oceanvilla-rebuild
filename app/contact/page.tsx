@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import InquiryForm from "@/components/contact/InquiryForm";
+import { GENERAL_CONTACT, telHref } from "@/lib/villa-contact";
 
 const pageTitle = "Contact | Ocean Villas at Turtle Bay";
 const pageDescription =
@@ -83,14 +84,17 @@ export default function ContactPage() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-base font-semibold text-slate-900 mb-3">Phone</h2>
+              <p className="text-sm text-slate-600 mb-1">
+                {GENERAL_CONTACT.name} · {GENERAL_CONTACT.role}
+              </p>
               <p className="text-sm text-slate-600 mb-4">
-                Call Us directly for booking questions, availability, or general inquiries.
+                Call directly for booking questions, availability, or general inquiries.
               </p>
               <a
-                href="tel:+18587272427"
+                href={telHref(GENERAL_CONTACT)}
                 className="inline-flex w-full items-center justify-center rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition"
               >
-                Call Us · (858) 727-2427
+                Call {GENERAL_CONTACT.name} · {GENERAL_CONTACT.phone}
               </a>
             </div>
 

@@ -11,11 +11,11 @@ import { OCEAN_VILLA_LISTING_IDS, getVillaDetail } from "@/lib/ocean-villas";
 import { fetchHostawayListings } from "@/lib/hostaway-listing";
 import { getVillaCompliance } from "@/lib/villaCompliance";
 import { getDisplayName } from "@/lib/villa-display";
+import { GENERAL_CONTACT, telHref } from "@/lib/villa-contact";
 import type { RentalListing } from "@/components/villas/types";
 import RentalsClient from "./RentalsClient";
 
 const SITE_URL = "https://oceanvillasturtlebay.com";
-const BRAND_PHONE = "(858) 727-2427";
 
 export const metadata: Metadata = {
   title: {
@@ -179,10 +179,10 @@ export default async function RentalsPage() {
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
                 <a
-                  href={`tel:+1${BRAND_PHONE.replace(/[^\d+]/g, "")}`}
+                  href={telHref(GENERAL_CONTACT)}
                   className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
-                  Call Us · {BRAND_PHONE}
+                  Call Us · {GENERAL_CONTACT.phone}
                 </a>
                 <Link
                   href="/rentals"

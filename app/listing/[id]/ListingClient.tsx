@@ -8,12 +8,12 @@ import TrustSignals from "@/components/TrustSignals";
 import { trackEvent } from "@/lib/analytics";
 import { type VillaComplianceDetails } from "@/lib/villaCompliance";
 import { reorderImages } from "@/lib/villa-display";
+import { getVillaContact, telHref } from "@/lib/villa-contact";
 import type { HostawayListingDetail } from "@/lib/hostaway-listing";
 
 // ─── Constants ────────────────────────────────────────────────
 
 const GHL_FORM_BASE = "https://api.leadconnectorhq.com/widget/form/ZSl4b5HMWIr8ULY5bAGa";
-const BRAND_PHONE = "(858) 727-2427";
 const BRAND_NAME = "Ocean Villas at Turtle Bay";
 
 type DescriptionOverride = {
@@ -40,12 +40,6 @@ const LISTING_DESCRIPTION_OVERRIDES: Record<string, DescriptionOverride> = {
     ],
   },
 };
-
-// ─── Helpers ─────────────────────────────────────────────────
-
-function sanitizeTel(phone: string) {
-  return (phone || "").replace(/[^\d+]/g, "") || phone;
-}
 
 // ─── Scroll-reveal component ──────────────────────────────────
 
@@ -698,6 +692,8 @@ function BookingCard({
    * resolved value. */
   maxGuests: number | null;
 }) {
+  const contact = getVillaContact(listingId);
+
   // "Today" depends on the viewer's local timezone, which this component now
   // resolves on both the server (request time, server timezone — likely UTC)
   // and the client (the guest's actual local time, e.g. Hawaii, UTC-10) since
@@ -919,13 +915,14 @@ function BookingCard({
       </button>
 
       <a
-        href="tel:+18587272427"
+        href={telHref(contact)}
+        onClick={() => trackEvent("phone_click", { source: "listing_booking_card", listing_id: listingId })}
         className="mt-3 flex items-center justify-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition-colors duration-200"
       >
         <svg className="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
         </svg>
-        Call Us · +1 (858) 727-2427
+        Call {contact.name} · {contact.phone}
       </a>
 
       <p className="mt-4 text-center text-[11px] text-slate-400 leading-5">
@@ -1084,6 +1081,7 @@ function ListingClientContent({
   const rawImages = listing.images?.length ? listing.images : listing.heroUrl ? [listing.heroUrl] : [];
   const images = reorderImages(listing.id, rawImages);
   const amenities = listing.amenities || [];
+  const contact = getVillaContact(listing.id);
 
   return (
     <>
@@ -1115,11 +1113,11 @@ function ListingClientContent({
             </Link>
 
             <a
-              href={`tel:+1${sanitizeTel(BRAND_PHONE)}`}
-              onClick={() => trackEvent("phone_click", { source: "listing_header" })}
+              href={telHref(contact)}
+              onClick={() => trackEvent("phone_click", { source: "listing_header", listing_id: listing.id })}
               className="hidden sm:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors duration-200"
             >
-              Call Us · {BRAND_PHONE}
+              Call {contact.name} · {contact.phone}
             </a>
           </div>
         </header>
@@ -1222,13 +1220,13 @@ function ListingClientContent({
                   Have questions?
                 </p>
                 <p className="text-sm text-slate-600 leading-6">
-                  Call Us at{" "}
+                  Call {contact.name} at{" "}
                   <a
-                    href={`tel:+1${sanitizeTel(BRAND_PHONE)}`}
-                    onClick={() => trackEvent("phone_click", { source: "listing_sidebar" })}
+                    href={telHref(contact)}
+                    onClick={() => trackEvent("phone_click", { source: "listing_sidebar", listing_id: listing.id })}
                     className="font-semibold text-slate-900 hover:underline hover:underline-offset-2"
                   >
-                    {BRAND_PHONE}
+                    {contact.phone}
                   </a>{" "}
                   — our local team will get back to you shortly.
                 </p>
@@ -1240,12 +1238,12 @@ function ListingClientContent({
         <div className="fixed bottom-0 left-0 right-0 z-[60] lg:hidden bg-white/96 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-6px_28px_rgba(15,23,42,0.09)] pb-[calc(env(safe-area-inset-bottom)+12px)]">
           <div className="max-w-lg mx-auto flex gap-3">
             <a
-              href={`tel:+1${sanitizeTel(BRAND_PHONE)}`}
-              aria-label={`Call Us at ${BRAND_PHONE}`}
-              onClick={() => trackEvent("phone_click", { source: "listing_mobile_bar" })}
+              href={telHref(contact)}
+              aria-label={`Call ${contact.name} at ${contact.phone}`}
+              onClick={() => trackEvent("phone_click", { source: "listing_mobile_bar", listing_id: listing.id })}
               className={[
                 "flex-1 inline-flex items-center justify-center min-h-[48px] rounded-xl px-3 py-3.5",
-                "bg-white border border-slate-200 text-slate-700 text-sm font-semibold",
+                "bg-white border border-slate-200 text-slate-700 text-sm font-semibold leading-tight text-center",
                 "shadow-[0_2px_8px_rgba(15,23,42,0.08)]",
                 "hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-px",
                 "active:translate-y-0 active:scale-[0.97]",
@@ -1256,7 +1254,7 @@ function ListingClientContent({
               <svg className="mr-1.5 h-4 w-4 opacity-70 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
-              Call Us
+              Call {contact.name}
             </a>
             <button
               type="button"
