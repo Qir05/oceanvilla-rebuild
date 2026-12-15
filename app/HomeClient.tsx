@@ -328,6 +328,17 @@ export default function HomeClient({
     }
   }, []);
 
+  // Locks page scroll behind the full-screen mobile nav takeover, matching
+  // the same pattern already used by CompareModal/FlashSalePopup.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   const [checkIn, setCheckIn] = useState<string>("");
   const [checkOut, setCheckOut] = useState<string>("");
   const [guests, setGuests] = useState<number>(2);
@@ -432,9 +443,15 @@ export default function HomeClient({
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 shadow-lg absolute w-full z-20">
-            <div className="flex flex-col gap-4 text-sm font-medium text-slate-600">
-              <Link onClick={() => setMobileMenuOpen(false)} href="/rentals" className="py-2 hover:text-slate-900">
+          // Fixed full-viewport takeover (not the previous `absolute`, natural-
+          // height dropdown), so it fully covers page content below it instead
+          // of floating over a few inches of whatever happens to be scrolled
+          // into view — on narrow screens the old version left the hero video,
+          // FAQ accordion, or footer visible and overlapping through the gaps
+          // around and below the link list.
+          <div className="lg:hidden fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-2">
+            <div className="flex flex-col divide-y divide-slate-100 text-base font-medium text-slate-700">
+              <Link onClick={() => setMobileMenuOpen(false)} href="/rentals" className="py-4 hover:text-slate-900">
                 Villas
               </Link>
               <button
@@ -443,19 +460,19 @@ export default function HomeClient({
                   setMobileMenuOpen(false);
                   scrollToAvailability();
                 }}
-                className="py-2 text-left hover:text-slate-900"
+                className="py-4 text-left hover:text-slate-900"
               >
                 Check Availability
               </button>
-              <Link onClick={() => setMobileMenuOpen(false)} href="/location" className="py-2 hover:text-slate-900">
+              <Link onClick={() => setMobileMenuOpen(false)} href="/location" className="py-4 hover:text-slate-900">
                 Location
               </Link>
-              <Link onClick={() => setMobileMenuOpen(false)} href="/amenities" className="py-2 hover:text-slate-900">
+              <Link onClick={() => setMobileMenuOpen(false)} href="/amenities" className="py-4 hover:text-slate-900">
                 Amenities
               </Link>
               <a
                 href={telHref(GENERAL_CONTACT)}
-                className="py-2 hover:text-slate-900"
+                className="py-4 hover:text-slate-900"
                 onClick={() => trackEvent("phone_click", { source: "home_mobile_menu" })}
               >
                 Call Us · {GENERAL_CONTACT.phone}
@@ -471,7 +488,13 @@ export default function HomeClient({
       >
         <video
           ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          // blur-[3px] on mobile only (removed at sm: for desktop, unchanged
+          // from before): the gradient alone still let the video's own
+          // bright, high-contrast caption text read clearly through a dark
+          // overlay. A small blur degrades fine text detail specifically —
+          // it's imperceptible on scenery footage but reliably illegible on
+          // the caption, without needing to re-encode the source video.
+          className="absolute inset-0 h-full w-full object-cover object-center blur-[3px] sm:blur-none"
           style={{ transform: "scale(1.06) translateZ(0)", backfaceVisibility: "hidden" }}
           poster="/media/hero-poster.jpg"
           autoPlay
@@ -485,10 +508,20 @@ export default function HomeClient({
           <source src="/media/hero.mp4" type="video/mp4" />
         </video>
 
-        {/* Single tonal gradient — darkest at the bottom where text/gradient
-            meets the white section below, lightest through the middle so the
-            video itself stays clearly visible. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/55" />
+        {/* Tonal gradient — darkest at the bottom where text/gradient meets
+            the white section below, lightest through the middle on larger
+            screens so the video itself stays clearly visible. The source
+            video carries its own burned-in guest-review captions (e.g.
+            "Lovely place... — Kim, New Mexico"); on desktop's wider, shorter
+            hero those land clear of the headline, but on a narrow/tall
+            mobile viewport `object-cover` crops the video into the same
+            vertical band our heading and paragraph sit in, and the light
+            `/20` middle stop let that caption text show through directly
+            behind our own — reading as overlapping text. Mobile gets a
+            substantially darker, flatter gradient so our text stays legible
+            regardless of what the video is showing underneath; `sm:` and up
+            restores the exact original values, so desktop is unchanged. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/72 via-black/68 to-black/85 sm:from-black/30 sm:via-black/20 sm:to-black/55" />
 
         <div className="relative z-10 flex h-full flex-col justify-center px-5 pb-14 pt-16 sm:px-6 md:pb-24 lg:px-8">
           <div className="mx-auto w-full max-w-7xl">

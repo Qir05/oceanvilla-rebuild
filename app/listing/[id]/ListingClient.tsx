@@ -1235,7 +1235,11 @@ function ListingClientContent({
           </div>
         </div>
 
-        <div className="fixed bottom-0 left-0 right-0 z-[60] lg:hidden bg-white/96 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-6px_28px_rgba(15,23,42,0.09)] pb-[calc(env(safe-area-inset-bottom)+12px)]">
+        {/* z-[2147483647] (max 32-bit z-index), not z-[60]: keeps this
+            persistent booking CTA above the GHL chat widget's own
+            auto-opened greeting bubble — see the same fix and rationale in
+            components/MobileStickyBookingBar.tsx. */}
+        <div className="fixed bottom-0 left-0 right-0 z-[2147483647] lg:hidden bg-white/96 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-6px_28px_rgba(15,23,42,0.09)] pb-[calc(env(safe-area-inset-bottom)+12px)]">
           <div className="max-w-lg mx-auto flex gap-3">
             <a
               href={telHref(contact)}

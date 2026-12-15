@@ -17,7 +17,17 @@ export default function MobileStickyBookingBar({
 }) {
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[60] md:hidden bg-white/96 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-6px_28px_rgba(15,23,42,0.09)] pb-[calc(env(safe-area-inset-bottom)+12px)]"
+      // z-[2147483647] (max 32-bit z-index), not the previous z-[60]: the
+      // GHL chat widget's own auto-opened greeting bubble (a <chat-widget>
+      // custom element, loaded separately in app/layout.tsx) renders at a
+      // z-index at or near this same maximum — z-[999999] was tried first
+      // and still lost to it, confirmed by elementFromPoint hit-testing — so
+      // this keeps the site's primary persistent booking CTA tappable
+      // regardless of that third-party widget's own stacking, without
+      // touching the widget itself. Matches FlashSalePopup's own
+      // z-[2147483647]; the popup's full-screen backdrop already takes
+      // precedence over everything, including this bar, whenever it's open.
+      className="fixed bottom-0 left-0 right-0 z-[2147483647] md:hidden bg-white/96 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-6px_28px_rgba(15,23,42,0.09)] pb-[calc(env(safe-area-inset-bottom)+12px)]"
       role="region"
       aria-label="Booking actions"
     >
