@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
         destination: bookingBase,
         permanent: false,
       },
+      { source: "/villa318", destination: "/listing/489095", permanent: true },
     ];
   },
 };
