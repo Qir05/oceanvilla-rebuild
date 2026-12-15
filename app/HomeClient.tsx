@@ -511,53 +511,57 @@ export default function HomeClient({
 
       <section
         id="top"
-        className="relative isolate w-full overflow-hidden bg-[#0b2436] h-[62vh] min-h-[440px] sm:h-[70vh] md:h-[80vh]"
+        className="relative isolate w-full overflow-hidden bg-[#0b2436] sm:h-[70vh] md:h-[80vh]"
       >
-        <video
-          ref={videoRef}
-          // blur-[3px] on mobile only (removed at sm: for desktop, unchanged
-          // from before): the gradient alone still let the video's own
-          // bright, high-contrast caption text read clearly through a dark
-          // overlay. A small blur degrades fine text detail specifically —
-          // it's imperceptible on scenery footage but reliably illegible on
-          // the caption, without needing to re-encode the source video.
-          className="absolute inset-0 h-full w-full object-cover object-center blur-[3px] sm:blur-none"
-          style={{ transform: "scale(1.06) translateZ(0)", backfaceVisibility: "hidden" }}
-          poster="/media/hero-poster.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          controls={false}
-          disablePictureInPicture
-        >
-          <source src="/media/hero.mp4" type="video/mp4" />
-        </video>
+        {/* Video: its own box in normal document flow on mobile (so the
+            heading/paragraph/CTA below it are never overlaid on top of, or
+            competing for space with, the video); at sm+ it fills the whole
+            section via absolute inset-0, restoring the original full-bleed
+            background-video hero exactly as before. No blur here anymore:
+            that was only needed to hide the video's own baked-in captions
+            from reading through behind our overlaid heading on mobile —
+            since the heading no longer overlays the video there, nothing
+            competes with the caption and the video can render at full
+            clarity, as requested ("remove excessive dark gradients/blur
+            that reduce video visibility"). */}
+        <div className="relative h-[44vh] min-h-[300px] w-full sm:absolute sm:inset-0 sm:h-full">
+          <video
+            ref={videoRef}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            style={{ transform: "scale(1.06) translateZ(0)", backfaceVisibility: "hidden" }}
+            poster="/media/hero-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            controls={false}
+            disablePictureInPicture
+          >
+            <source src="/media/hero.mp4" type="video/mp4" />
+          </video>
 
-        {/* Tonal gradient — darkest at the bottom where text/gradient meets
-            the white section below, lightest through the middle on larger
-            screens so the video itself stays clearly visible. The source
-            video carries its own burned-in guest-review captions (e.g.
-            "Lovely place... — Kim, New Mexico"); on desktop's wider, shorter
-            hero those land clear of the headline, but on a narrow/tall
-            mobile viewport `object-cover` crops the video into the same
-            vertical band our heading and paragraph sit in, and the light
-            `/20` middle stop let that caption text show through directly
-            behind our own — reading as overlapping text. Mobile gets a
-            substantially darker, flatter gradient so our text stays legible
-            regardless of what the video is showing underneath; `sm:` and up
-            restores the exact original values, so desktop is unchanged. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/72 via-black/68 to-black/85 sm:from-black/30 sm:via-black/20 sm:to-black/55" />
+          {/* Tonal gradient — sm+ only now: the heading/paragraph no longer
+              overlay the video on mobile (they're in their own section
+              below it instead), so there's nothing there needing a
+              legibility boost. Unchanged at sm+ and up from before. */}
+          <div className="hidden sm:block absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/55" />
+        </div>
 
-        <div className="relative z-10 flex h-full flex-col justify-center px-5 pb-14 pt-16 sm:px-6 md:pb-24 lg:px-8">
+        {/* Heading/paragraph/CTA: on mobile, normal document flow directly
+            below the video — dark text on a solid background, never
+            layered on top of the video. At sm+, absolutely overlaid on top
+            of the video and vertically centered: identical to the original
+            desktop design (same breakpoint values as before, just gated
+            behind sm: instead of being the unconditional base styles). */}
+        <div className="relative z-10 bg-white px-5 py-10 sm:absolute sm:inset-0 sm:flex sm:h-full sm:flex-col sm:justify-center sm:bg-transparent sm:px-6 sm:pb-14 sm:pt-16 md:pb-24 lg:px-8">
           <div className="mx-auto w-full max-w-7xl">
             <div className="max-w-4xl">
-              <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-medium tracking-tight text-white leading-tight [text-shadow:0_2px_16px_rgba(0,0,0,0.4)]">
+              <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-medium tracking-tight text-slate-900 sm:text-white leading-tight sm:[text-shadow:0_2px_16px_rgba(0,0,0,0.4)]">
                 Wake Up to Ocean Views. End Your Day with Hawaiian Sunsets.
               </h1>
 
-              <p className="mt-4 max-w-2xl text-base sm:text-lg text-white/90 leading-relaxed md:mt-6 [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
+              <p className="mt-4 max-w-2xl text-base sm:text-lg text-slate-600 sm:text-white/90 leading-relaxed md:mt-6 sm:[text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
                 Discover luxury beachfront villas where every stay is designed for relaxation, connection, and unforgettable island experiences. Located within the exclusive Ocean Villas at Turtle Bay, our spacious accommodations place you just steps from the beach and moments from the very best of Oahu&apos;s North Shore.
               </p>
 
