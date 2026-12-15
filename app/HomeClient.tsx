@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import MobileStickyBookingBar from "@/components/MobileStickyBookingBar";
 import TrustSignals from "@/components/TrustSignals";
@@ -19,6 +20,11 @@ const BRAND = {
 function cx(...classes: Array<string | false | undefined | null>) {
   return classes.filter(Boolean).join(" ");
 }
+
+// True only after hydration, so the server HTML and the first client render
+// both skip the portal (no hydration mismatch from reaching for document.body).
+const subscribeNoop = () => () => {};
+const useHydrated = () => useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 function formatISO(d: Date) {
   const y = d.getFullYear();
@@ -311,6 +317,7 @@ export default function HomeClient({
   const router = useRouter();
   const today = useMemo(() => formatISO(new Date()), []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const hydrated = useHydrated();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Server-fetched (Tier 1, revalidated every 5 minutes) — see app/page.tsx.
@@ -442,14 +449,33 @@ export default function HomeClient({
           </button>
         </div>
 
-        {mobileMenuOpen && (
+        {mobileMenuOpen && hydrated && createPortal(
           // Fixed full-viewport takeover (not the previous `absolute`, natural-
           // height dropdown), so it fully covers page content below it instead
           // of floating over a few inches of whatever happens to be scrolled
           // into view — on narrow screens the old version left the hero video,
           // FAQ accordion, or footer visible and overlapping through the gaps
           // around and below the link list.
-          <div className="lg:hidden fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-2">
+          //
+          // Portaled to document.body, with z-[1000000000] (1e9) instead of
+          // z-40: this panel used to render inside <header class="sticky
+          // z-50">, which traps any z-index on its descendants inside that
+          // stacking context — raising it couldn't escape to beat the GHL
+          // chat widget's own fixed-position greeting bubble (a sibling of
+          // <body>, z-index up to 99999999), confirmed via elementFromPoint
+          // hit-testing covering this panel's own "Call Us" link on
+          // oceanvillasturtlebay.com. Portaling to <body> puts it in the
+          // root stacking context, where the raised z-index genuinely wins.
+          // Same root cause and fix as Sundance House's MobileMenu.tsx.
+          // Not the max 32-bit value (2147483647): that's reserved for
+          // MobileStickyBookingBar, which already sat above this menu in
+          // the original design (z-60 vs this panel's original z-40) —
+          // tying both to the exact same maximum would make the winner
+          // depend on portal/DOM append order instead of an explicit value,
+          // and was confirmed (via elementFromPoint) to flip that order.
+          // This stays safely above the widget while still deterministically
+          // losing to the sticky booking bar.
+          <div className="lg:hidden fixed inset-x-0 top-16 z-[1000000000] flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-2">
             <div className="flex flex-col divide-y divide-slate-100 text-base font-medium text-slate-700">
               <Link onClick={() => setMobileMenuOpen(false)} href="/rentals" className="py-4 hover:text-slate-900">
                 Villas
@@ -478,7 +504,8 @@ export default function HomeClient({
                 Call Us · {GENERAL_CONTACT.phone}
               </a>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </header>
 
